@@ -12,6 +12,7 @@ mod trap;
 mod loader; // 新增
 mod config; // 新增
 mod task;   // 新增
+mod timer;
 
 global_asm!(include_str!("entry.asm"));
 global_asm!(include_str!("link_app.S"));
@@ -31,7 +32,16 @@ pub fn rust_main() -> ! {
     clear_bss();
     println!("[kernel] Hello, world!");
     trap::init();
-    loader::load_apps();     // 新增：加载应用
-    task::run_first_task();  // 新增：启动任务
+    
+    // 1. 加载应用程序
+    loader::load_apps(); 
+    
+    // 2. 必须先开启时钟中断并设置下一次触发，才能让抢占式调度生效
+    trap::enable_timer_interrupt();
+    timer::set_next_trigger();
+    
+    // 3. 最后启动第一个任务
+    task::run_first_task();
+
     panic!("Unreachable in rust_main!");
 }
