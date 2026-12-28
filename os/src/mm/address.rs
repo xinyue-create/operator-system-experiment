@@ -44,7 +44,11 @@ impl From<VirtAddr> for usize {
 impl From<VirtPageNum> for usize {
     fn from(v: VirtPageNum) -> Self { v.0 }
 }
-
+impl PhysAddr {
+    pub fn get_mut<T>(&self) -> &'static mut T {
+        unsafe { (self.0 as *mut T).as_mut().unwrap() }
+    }
+}
 // ---- 地址与页号之间的相互转换 ----
 
 impl VirtAddr {

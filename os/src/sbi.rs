@@ -1,4 +1,5 @@
 use core::arch::asm;
+const SBI_CONSOLE_GETCHAR: usize = 2;
 
 #[inline(always)]
 fn sbi_call(which: usize, arg0: usize, arg1: usize, arg2: usize) -> usize {
@@ -29,4 +30,10 @@ pub fn shutdown() -> ! {
 const SBI_SET_TIMER: usize = 0;
 pub fn set_timer(timer: usize) {
     sbi_call(SBI_SET_TIMER, timer, 0, 0);
+}
+pub fn console_getchar() -> usize {
+    let c = sbi_call(SBI_CONSOLE_GETCHAR, 0, 0, 0);
+    // OpenSBI 在没有输入时返回 -1（usize::MAX），统一转换成 0，
+    // 这样 sys_read 中可以用 c == 0 判断“暂无输入”。
+    if c == usize::MAX { 0 } else { c }
 }

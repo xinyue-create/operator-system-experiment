@@ -12,8 +12,9 @@ OBJCOPY := rust-objcopy --binary-architecture=riscv64
 elf: $(APPS)
 	@cargo build --release
 
-binary: elf
-	$(foreach elf, $(ELFS), $(OBJCOPY) $(elf) --strip-all -O binary $(patsubst $(TARGET_DIR)/%, $(TARGET_DIR)/%.bin, $(elf));)
+binary: $(APPS)
+	@cargo build --release
+	@$(foreach elf, $(ELFS), $(OBJCOPY) $(elf) --strip-all -O binary $(patsubst $(TARGET_DIR)/%, $(TARGET_DIR)/%.bin, $(elf));)
 
 build: binary
 

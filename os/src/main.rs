@@ -40,25 +40,17 @@ fn clear_bss() {
 
 #[no_mangle]
 pub fn rust_main() -> ! {
-    clear_bss();
-    println!("[kernel] Hello, world!");
-    
-    // 1. 初始化内存管理子系统（堆分配器、物理帧分配器、激活内核页表）
-    mm::init();
-    println!("[kernel] back to world!");
-    
-    // 2. 测试内核页表权限设置
-    mm::remap_test();
-    
-    // 3. 初始化 Trap 机制（设置内核态陷阱入口）
-    trap::init();
-    
-    // 4. 开启时钟中断并设置下一次触发（抢占式调度）
-    trap::enable_timer_interrupt();
-    timer::set_next_trigger();
-    
-    // 5. 启动第一个任务（此函数不返回）
-    task::run_first_task();
-    
-    panic!("Unreachable in rust_main!");
+   clear_bss();
+println!("[kernel] Hello, world!");
+mm::init();
+println!("[kernel] back to world!");
+mm::remap_test();
+task::add_initproc();
+println!("after initproc!");
+trap::init();
+trap::enable_timer_interrupt();
+timer::set_next_trigger();
+loader::list_apps();
+task::run_tasks();
+panic!("Unreachable in rust_main!");
 }
